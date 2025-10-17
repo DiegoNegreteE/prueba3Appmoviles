@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1062106783089",
+    "project_id": "appmovilevaluacion3",
+    "storage_bucket": "appmovilevaluacion3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062106783089:android:f92407cc134d88b5a2ead0",
+        "android_client_info": {
+          "package_name": "com.example.prueba_2_iot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAqSxEWoKodAMild2qhQVh0sT017bMfFe0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

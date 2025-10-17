@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'login.dart';
+import 'evaluacion_service.dart';
 
 // 🎨 Paleta de colores profesional
 const Color colorPrimario = Color(0xFF5D02FA);
@@ -16,6 +17,7 @@ class EvaluacionesPage extends StatefulWidget {
 }
 
 class _EvaluacionesPageState extends State<EvaluacionesPage> {
+  final _firestoreService = FirestoreService(); // ✅ Instancia de Firestore
   List<Map<String, dynamic>> evaluaciones = [
     {
       "titulo": "Matemáticas - Álgebra",
@@ -40,7 +42,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
     },
   ];
 
-  // 🎨 Función para determinar color según estado
+  // 🎨 Color según estado
   Color colorEstado(String estado) {
     switch (estado) {
       case "Aprobada":
@@ -54,7 +56,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
     }
   }
 
-  // 🔁 Cambia automáticamente estado
+  // 🔁 Actualizar estado
   void actualizarEstado(int index) {
     setState(() {
       var eval = evaluaciones[index];
@@ -153,7 +155,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
                 child: const Text("Cancelar"),
               ),
               ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   if (titulo.isEmpty || fechaSeleccionada == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
@@ -175,7 +177,22 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
                     });
                   });
 
+                  // 🟣 Guardar en Firestore
+                  await _firestoreService.agregarEvaluacion({
+                    "titulo": titulo,
+                    "fecha": fechaSeleccionada,
+                    "nota": nota,
+                    "notaNecesaria": notaNecesaria,
+                    "estado": "Pendiente",
+                  });
+
                   Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Evaluación guardada en Firebase"),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
                 },
                 child: const Text("Agregar"),
               ),
@@ -186,7 +203,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
     );
   }
 
-  // 🔍 Función para buscar evaluaciones
+  // 🔍 Buscar evaluaciones
   void _buscarEvaluacion() {
     showSearch(
       context: context,
@@ -360,3 +377,4 @@ class BusquedaEvaluacionDelegate extends SearchDelegate {
     );
   }
 }
+

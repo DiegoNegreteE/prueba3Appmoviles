@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'home.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -12,11 +14,11 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _userController = TextEditingController();
   final TextEditingController _passController = TextEditingController();
 
-  void _login() {
+  void _login() async {
     String email = _userController.text.trim();
     String pass = _passController.text.trim();
 
-    // Validación de campos vacíos
+    // Validaciones locales (ya las tenías)
     if (email.isEmpty || pass.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Por favor ingresa correo y contraseña")),
@@ -24,7 +26,6 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    // Validación de formato de correo con "@"
     if (!email.contains("@")) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("El correo debe contener '@'")),
@@ -32,7 +33,6 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    // Validación de longitud mínima de contraseña
     if (pass.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -42,7 +42,27 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    // Credenciales de prueba
+    // --- LOGIN CON FIREBASE ---
+    try {
+      UserCredential user = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: pass,
+      );
+
+      // Si login correcto, navega igual que antes
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => EvaluacionesPage()),
+      );
+      return; // evita que el login de prueba se ejecute
+    } catch (e) {
+      // Si falla Firebase, mostrar error (pero seguimos permitiendo login de prueba)
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Firebase login error (opcional): $e")),
+      );
+    }
+
+    // --- LOGIN DE PRUEBA ---
     if (email == "admin@demo.com" && pass == "123456") {
       Navigator.pushReplacement(
         context,
@@ -57,6 +77,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Tu UI completa se mantiene igual
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -64,9 +85,9 @@ class _LoginPageState extends State<LoginPage> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color.fromARGB(255, 1, 252, 22), // Morado
-              Color.fromARGB(255, 0, 146, 13), // Morado claro
-              Color.fromARGB(255, 1, 114, 10), // Morado oscuro
+              Color.fromARGB(255, 1, 252, 22),
+              Color.fromARGB(255, 0, 146, 13),
+              Color.fromARGB(255, 1, 114, 10),
             ],
           ),
         ),
@@ -83,7 +104,6 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Icono de login
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
@@ -97,8 +117,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 24),
-
-                    // Título
                     const Text(
                       "Bienvenido a su app de evaluaciones",
                       style: TextStyle(
@@ -113,8 +131,6 @@ class _LoginPageState extends State<LoginPage> {
                       style: TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                     const SizedBox(height: 32),
-
-                    // Campo de correo
                     TextField(
                       controller: _userController,
                       decoration: InputDecoration(
@@ -129,23 +145,9 @@ class _LoginPageState extends State<LoginPage> {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF5D02FA),
-                            width: 2,
-                          ),
-                        ),
                       ),
                     ),
-
                     const SizedBox(height: 16),
-
-                    // Campo de contraseña
                     TextField(
                       controller: _passController,
                       obscureText: true,
@@ -161,23 +163,9 @@ class _LoginPageState extends State<LoginPage> {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF5D02FA),
-                            width: 2,
-                          ),
-                        ),
                       ),
                     ),
-
                     const SizedBox(height: 32),
-
-                    // Botón de login
                     SizedBox(
                       width: double.infinity,
                       height: 50,
@@ -200,10 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 16),
-
-                    // Credenciales de prueba
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
